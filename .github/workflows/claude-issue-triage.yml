@@ -72,6 +72,10 @@ jobs:
             - Aplica con `gh issue edit ${{ github.event.issue.number }} --add-label "..." --remove-label "..."`.
             - Quita labels de tipo, área o prioridad que ya no correspondan.
               Nunca quites wontfix, help wanted ni otros labels ajenos a esta clasificación.
+            - Los labels son obligatorios: el issue nunca debe quedar sin ellos ("No labels").
+              Verifica con `gh issue view ${{ github.event.issue.number }} --json labels` que quedaron
+              el de tipo, el de área y el de prioridad. Si falta alguno, vuelve a aplicarlo
+              antes de comentar.
 
             ## 3. Comentario de diagnóstico (único)
             Busca si ya existe:
@@ -83,13 +87,21 @@ jobs:
             Pasa el cuerpo entre comillas simples (evita que el shell interprete los backticks)
             y no uses comillas simples dentro del texto. No menciones usuarios con @.
 
+            Escribe el comentario en GitHub Flavored Markdown para que GitHub lo muestre bien:
+            - Usa saltos de línea reales (no la secuencia literal \n) y deja una línea en blanco
+              antes y después de títulos, listas, tablas y bloques de código.
+            - Títulos con `##` y `###`, listas con `-` o `1.`, rutas, funciones y labels entre
+              backticks, código en bloques con tres backticks e indicando el lenguaje.
+            - No envuelvas todo el comentario en un bloque de código ni indentes las líneas.
+
             Formato del comentario (la primera línea debe ser exactamente el marcador):
 
             <!-- claude-triage -->
             ## Diagnóstico Claude
             ### Resumen
             ### Clasificación
-            Tipo, área y prioridad, con justificación breve.
+            Tabla Markdown con columnas Categoría, Label y Justificación (filas: tipo, área y
+            prioridad). Muestra los labels realmente aplicados al issue, con su nombre exacto.
             ### Archivos y funciones implicados
             Rutas y funciones reales verificadas en el código.
             ### Análisis / causa probable
