@@ -21,7 +21,7 @@ Verificación de cambios: manual en navegador.
 Script clásico (no módulo) cargado al final de `<body>`; termina llamando a `init()`.
 
 - **Estado**: variables globales (`board`, `current`, `next`, `score`, `dropInterval`, `animId`, etc.). `init()` reinicia todo y sirve también para el botón de reinicio: cualquier estado nuevo debe resetearse ahí.
-- **Codificación de colores**: el índice 1–7 es a la vez tipo de pieza, valor de celda en `PIECES[n]` y en `board`, e índice en `COLORS`. `0` = vacío. Añadir una pieza exige tocar `PIECES`, `COLORS` y el `7` fijo de `randomPiece()`.
+- **Codificación de colores**: el índice 1–8 es a la vez tipo de pieza, valor de celda en `PIECES[n]` y en `board`, e índice en `COLORS`. `0` = vacío. Añadir una pieza exige tocar `PIECES`, `COLORS` y `COLORS_LIGHT` (`randomPiece()` usa `PIECES.length`). La tuerca (`NUT` = 8) tiene centro hueco; su aro (`drawNutHole()`) solo se dibuja en pieza actual, ghost y vista previa.
 - **Ciclo de pieza**: `lockPiece()` → `merge()` → `clearLines()` → `spawn()`; `spawn()` llama a `endGame()` si la nueva pieza colisiona. Se entra desde tres sitios: gravedad en `loop()`, `softDrop()` y `hardDrop()`.
 - **Bucle**: `requestAnimationFrame` con acumulador `dropAccum`. Pausa y game over cancelan `animId`; al reanudar hay que reasignar `lastTime` para no acumular el tiempo pausado.
 - **Render**: `draw()` redibuja el tablero entero cada frame (grid → celdas fijas → ghost → pieza actual). `drawNext()` solo se llama desde `spawn()`.
