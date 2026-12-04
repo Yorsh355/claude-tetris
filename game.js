@@ -146,7 +146,7 @@ function clearLines() {
   if (cleared) {
     lines += cleared;
     score += (LINE_SCORES[cleared] || 0) * level;
-    level = Math.floor(lines / 10) + 1;
+    level = Math.max(startLevel, Math.floor(lines / 10) + 1);
     dropInterval = Math.max(100, 1000 - (level - 1) * 90);
     updateHUD();
   }
@@ -289,13 +289,13 @@ function togglePause() {
   if (gameOver) return;
   paused = !paused;
   if (!paused) {
+    closePauseMenu();
     lastTime = performance.now();
+    inputGuardUntil = lastTime + 150; // evita que la tecla de cierre llegue al juego
     loop(lastTime);
   } else {
     cancelAnimationFrame(animId);
-    overlayTitle.textContent = 'PAUSA';
-    overlayScore.textContent = '';
-    overlay.classList.remove('hidden');
+    openPauseMenu();
   }
 }
 
@@ -321,23 +321,30 @@ function init() {
   board = createBoard();
   score = 0;
   lines = 0;
-  level = 1;
+  level = startLevel;
   paused = false;
   gameOver = false;
-  dropInterval = 1000;
+  dropInterval = Math.max(100, 1000 - (level - 1) * 90);
   dropAccum = 0;
   lastTime = performance.now();
   next = randomPiece();
   spawn();
   updateHUD();
   overlay.classList.add('hidden');
+  closePauseMenu();
+  inputGuardUntil = lastTime + 150;
   cancelAnimationFrame(animId);
   animId = requestAnimationFrame(loop);
 }
 
 document.addEventListener('keydown', e => {
-  if (e.code === 'KeyP') { togglePause(); return; }
-  if (paused || gameOver) return;
+  if (e.code === 'KeyP' || e.code === 'Escape') {
+    if (e.target.tagName === 'SELECT') return; // Esc/P cierran el desplegable o buscan opción, no la pausa
+    if (!e.repeat) togglePause(); // Escape no hace nada en game over (togglePause lo filtra)
+    return;
+  }
+  if (paused) { trapPauseMenuTab(e); return; }
+  if (gameOver || performance.now() < inputGuardUntil) return;
   switch (e.code) {
     case 'ArrowLeft':
       if (!collide(current.shape, current.x - 1, current.y)) current.x--;
@@ -361,6 +368,57 @@ document.addEventListener('keydown', e => {
 });
 
 restartBtn.addEventListener('click', init);
+
+// ---- Menú de pausa ----
+// startLevel es preferencia de UI (como el tema): no se resetea en init().
+const pauseMenu = document.getElementById('pause-menu');
+const resumeBtn = document.getElementById('pause-resume');
+const pauseRestartBtn = document.getElementById('pause-restart');
+const controlsBtn = document.getElementById('pause-controls-btn');
+const controlsPanel = document.getElementById('pause-controls');
+const startLevelSel = document.getElementById('start-level');
+let startLevel = 1;
+let inputGuardUntil = 0;
+
+try {
+  const saved = parseInt(localStorage.getItem('startLevel'), 10);
+  if (saved >= 1 && saved <= 10) startLevel = saved;
+} catch (e) { /* almacenamiento no disponible */ }
+startLevelSel.value = String(startLevel);
+
+function openPauseMenu() {
+  controlsPanel.classList.add('hidden');
+  controlsBtn.setAttribute('aria-expanded', 'false');
+  pauseMenu.classList.remove('hidden');
+  resumeBtn.focus();
+}
+
+function closePauseMenu() {
+  pauseMenu.classList.add('hidden');
+  if (pauseMenu.contains(document.activeElement)) document.activeElement.blur();
+}
+
+// Mantiene el foco dentro del menú con Tab / Shift+Tab
+function trapPauseMenuTab(e) {
+  if (e.code !== 'Tab') return;
+  const items = [...pauseMenu.querySelectorAll('button, select')];
+  const first = items[0], last = items[items.length - 1];
+  if (!pauseMenu.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
+  else if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+}
+
+resumeBtn.addEventListener('click', togglePause);
+pauseRestartBtn.addEventListener('click', init);
+controlsBtn.addEventListener('click', () => {
+  const open = controlsPanel.classList.toggle('hidden') === false;
+  controlsBtn.setAttribute('aria-expanded', String(open));
+});
+startLevelSel.addEventListener('change', () => {
+  startLevel = parseInt(startLevelSel.value, 10) || 1;
+  try { localStorage.setItem('startLevel', String(startLevel)); } catch (e) { /* almacenamiento no disponible */ }
+});
+// ---- Fin menú de pausa ----
 
 themeBtn.addEventListener('click', () => {
   applyTheme(isLight() ? 'dark' : 'light', true);

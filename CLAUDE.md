@@ -26,7 +26,7 @@ Script clásico (no módulo) cargado al final de `<body>`; termina llamando a `i
 - **Bucle**: `requestAnimationFrame` con acumulador `dropAccum`. Pausa y game over cancelan `animId`; al reanudar hay que reasignar `lastTime` para no acumular el tiempo pausado.
 - **Render**: `draw()` redibuja el tablero entero cada frame (grid → celdas fijas → ghost → pieza actual). `drawNext()` solo se llama desde `spawn()`.
 - **HUD**: no se actualiza en `draw()`; requiere `updateHUD()` explícito tras cambiar `score`, `lines` o `level`.
-- **Overlay**: un único `#overlay` compartido por PAUSA y GAME OVER (clase `hidden`).
+- **Overlay**: `#overlay` solo para GAME OVER; la pausa usa `#pause-menu` propio (bloque `// ---- Menú de pausa ----`, clase `hidden`). `startLevel` es preferencia UI (localStorage) y no se resetea en `init()`.
 
 ## Acoplamientos entre archivos
 
