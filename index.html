@@ -12,13 +12,25 @@
       var light = saved ? saved === 'light' : window.matchMedia('(prefers-color-scheme: light)').matches;
       document.documentElement.dataset.theme = light ? 'light' : 'dark';
     })();
+    // Aplica la skin guardada antes de pintar (valida contra las conocidas; si no, retro).
+    (function () {
+      var skin = null;
+      try { skin = localStorage.getItem('skin'); } catch (e) {}
+      if (['retro', 'neon', 'pastel', 'pixel'].indexOf(skin) === -1) skin = 'retro';
+      document.documentElement.dataset.skin = skin;
+    })();
   </script>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <div class="wrapper">
     <h1 class="title">TETRIS</h1>
-    <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false"></button>
+    <div class="toolbar">
+      <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false"></button>
+      <label class="skin-picker" for="skin-select">Skin
+        <select id="skin-select"></select>
+      </label>
+    </div>
 
     <div class="game-area">
     <div class="game-container">

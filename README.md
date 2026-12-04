@@ -44,6 +44,7 @@ Es una versión jugable del Tetris clásico con todas las mecánicas que esperar
 - **Niveles** que aumentan cada 10 líneas y aceleran la caída.
 - **Pausa** y **Game Over** con opción de reinicio.
 - **Tema claro / oscuro** con botón en pantalla. Por defecto es oscuro, respeta `prefers-color-scheme` y recuerda la elección en `localStorage` (clave `theme`).
+- **Skins visuales** con selector junto al tema: Retro (bloques planos, por defecto), Neon (fondo negro y brillo con `shadowBlur`), Pastel (colores suaves y esquinas redondeadas) y Pixel art (textura de píxeles y bisel). Cambia al instante, sin recargar, y se recuerda en `localStorage` (clave `skin`).
 
 ---
 
@@ -179,6 +180,7 @@ Algunos parámetros fáciles de tunear en `game.js`:
 | `BLOCK`        | Tamaño en píxeles de cada celda          | `30`                  |
 | `COLORS`       | Paleta de piezas (tema oscuro)           | 8 colores             |
 | `COLORS_LIGHT` | Paleta de piezas (tema claro)            | 8 colores             |
+| `SKINS`        | Skins `{ label, colors, colorsLight, drawBlock }`; `retro` y `pixel` reutilizan `COLORS`/`COLORS_LIGHT` | 4 skins |
 | `LINE_SCORES`  | Puntos por 1, 2, 3 o 4 líneas eliminadas | `[0,100,300,500,800]` |
 | `dropInterval` | Velocidad inicial de caída en ms         | `1000`                |
 

@@ -57,6 +57,7 @@ const overlayTitle = document.getElementById('overlay-title');
 const overlayScore = document.getElementById('overlay-score');
 const restartBtn = document.getElementById('restart-btn');
 const themeBtn = document.getElementById('theme-toggle');
+const skinSelect = document.getElementById('skin-select');
 
 let board, current, next, score, lines, level, paused, gameOver, lastTime, dropAccum, dropInterval, animId;
 
@@ -78,6 +79,124 @@ function applyTheme(theme, persist) {
   themeBtn.setAttribute('aria-pressed', String(isLight()));
   themeBtn.textContent = isLight() ? '☾ Modo oscuro' : '☀ Modo claro';
   // Con pausa o game over el bucle está cancelado: redibujar explícitamente
+  if (current) draw();
+  if (next) drawNext();
+}
+
+// ---- Skins ----
+// Preferencia de UI (no se resetea en init()). data-skin en <html> lo fija el script inline de <head>.
+// Cada skin: { label, colors (oscuro), colorsLight (claro), drawBlock(context, px, py, size, color, alpha) }
+// con px/py en píxeles. Paletas: índice 0 = null, 1–8 = tipo de pieza.
+function skinRoundRect(context, x, y, w, h, r) {
+  context.beginPath();
+  if (context.roundRect) {
+    context.roundRect(x, y, w, h, r);
+  } else {
+    context.moveTo(x + r, y);
+    context.arcTo(x + w, y, x + w, y + h, r);
+    context.arcTo(x + w, y + h, x, y + h, r);
+    context.arcTo(x, y + h, x, y, r);
+    context.arcTo(x, y, x + w, y, r);
+    context.closePath();
+  }
+}
+
+const SKINS = {
+  retro: {
+    label: 'Retro',
+    colors: COLORS,
+    colorsLight: COLORS_LIGHT,
+    drawBlock(context, px, py, size, color, alpha) {
+      context.globalAlpha = alpha;
+      context.fillStyle = color;
+      context.fillRect(px + 1, py + 1, size - 2, size - 2);
+      context.fillStyle = isLight() ? 'rgba(255,255,255,0.25)' : 'rgba(255,255,255,0.12)';
+      context.fillRect(px + 1, py + 1, size - 2, 4);
+    },
+  },
+  neon: {
+    label: 'Neon',
+    glow: true,
+    // Fondo siempre negro (ambos temas): misma paleta brillante
+    colors: [null, '#00f0ff', '#fff700', '#d500f9', '#39ff14', '#ff1744', '#2979ff', '#ff9100', '#cfd8dc'],
+    colorsLight: [null, '#00f0ff', '#fff700', '#d500f9', '#39ff14', '#ff1744', '#2979ff', '#ff9100', '#cfd8dc'],
+    drawBlock(context, px, py, size, color, alpha) {
+      context.globalAlpha = alpha;
+      context.fillStyle = color;
+      context.globalAlpha = alpha * 0.35;
+      context.fillRect(px + 2, py + 2, size - 4, size - 4);
+      context.globalAlpha = alpha;
+      context.shadowColor = color;
+      context.shadowBlur = size * 0.5;
+      context.strokeStyle = color;
+      context.lineWidth = 2;
+      context.strokeRect(px + 2, py + 2, size - 4, size - 4);
+      context.shadowBlur = 0;
+      context.shadowColor = 'transparent';
+    },
+  },
+  pastel: {
+    label: 'Pastel',
+    colors: [null, '#a8e6ef', '#fff1b8', '#d7b8e8', '#b7e4c7', '#f7b2b2', '#b5d3f5', '#fdd0a2', '#d3dce0'],
+    colorsLight: [null, '#7fcfdc', '#f5d77a', '#c093dc', '#8fd4a8', '#ee9393', '#8fbbea', '#f6b878', '#b3c0c7'],
+    drawBlock(context, px, py, size, color, alpha) {
+      context.globalAlpha = alpha;
+      context.fillStyle = color;
+      skinRoundRect(context, px + 1, py + 1, size - 2, size - 2, size * 0.3);
+      context.fill();
+      context.fillStyle = 'rgba(255,255,255,0.35)';
+      skinRoundRect(context, px + 4, py + 4, size - 8, 4, 2);
+      context.fill();
+    },
+  },
+  pixel: {
+    label: 'Pixel art',
+    colors: COLORS,
+    colorsLight: COLORS_LIGHT,
+    drawBlock(context, px, py, size, color, alpha) {
+      context.globalAlpha = alpha;
+      context.fillStyle = color;
+      context.fillRect(px + 1, py + 1, size - 2, size - 2);
+      // Textura determinista (hash por posición del píxel dentro de la celda, sin random)
+      const n = Math.floor((size - 2) / 3);
+      const s = 3;
+      for (let j = 0; j < n; j++) {
+        for (let i = 0; i < n; i++) {
+          const h = (i * 7 + j * 13 + i * j * 5) % 5;
+          if (h === 0) context.fillStyle = 'rgba(255,255,255,0.22)';
+          else if (h === 1) context.fillStyle = 'rgba(0,0,0,0.18)';
+          else continue;
+          context.fillRect(px + 1 + i * s, py + 1 + j * s, s, s);
+        }
+      }
+      // Bisel: claro arriba/izquierda, oscuro abajo/derecha
+      context.fillStyle = 'rgba(255,255,255,0.45)';
+      context.fillRect(px + 1, py + 1, n * s, s);
+      context.fillRect(px + 1, py + 1, s, n * s);
+      context.fillStyle = 'rgba(0,0,0,0.35)';
+      context.fillRect(px + 1, py + 1 + (n - 1) * s, n * s, s);
+      context.fillRect(px + 1 + (n - 1) * s, py + 1, s, n * s);
+    },
+  },
+};
+
+let currentSkin = 'retro';
+
+function skinColor(colorIndex) {
+  const skin = SKINS[currentSkin];
+  return (isLight() ? skin.colorsLight : skin.colors)[colorIndex];
+}
+
+function applySkin(name, persist) {
+  if (!SKINS[name]) name = 'retro';
+  currentSkin = name;
+  document.documentElement.dataset.skin = name;
+  if (persist) {
+    try { localStorage.setItem('skin', name); } catch (e) { /* almacenamiento no disponible */ }
+  }
+  skinSelect.value = name;
+  // --grid depende de data-skin (neon fuerza fondo negro): releer
+  gridColor = getComputedStyle(document.documentElement).getPropertyValue('--grid').trim();
   if (current) draw();
   if (next) drawNext();
 }
@@ -198,13 +317,7 @@ function updateHUD() {
 
 function drawBlock(context, x, y, colorIndex, size, alpha) {
   if (!colorIndex) return;
-  const color = (isLight() ? COLORS_LIGHT : COLORS)[colorIndex];
-  context.globalAlpha = alpha ?? 1;
-  context.fillStyle = color;
-  context.fillRect(x * size + 1, y * size + 1, size - 2, size - 2);
-  // highlight
-  context.fillStyle = isLight() ? 'rgba(255,255,255,0.25)' : 'rgba(255,255,255,0.12)';
-  context.fillRect(x * size + 1, y * size + 1, size - 2, 4);
+  SKINS[currentSkin].drawBlock(context, x * size, y * size, size, skinColor(colorIndex), alpha ?? 1);
   context.globalAlpha = 1;
 }
 
@@ -212,11 +325,17 @@ function drawBlock(context, x, y, colorIndex, size, alpha) {
 // Solo decora piezas en juego y vista previa: en el tablero el hueco es una celda vacía.
 function drawNutHole(context, x, y, size, alpha) {
   context.globalAlpha = alpha ?? 1;
-  context.strokeStyle = (isLight() ? COLORS_LIGHT : COLORS)[NUT];
+  context.strokeStyle = skinColor(NUT);
   context.lineWidth = 3;
+  if (SKINS[currentSkin].glow) {
+    context.shadowColor = skinColor(NUT);
+    context.shadowBlur = size * 0.5;
+  }
   context.beginPath();
   context.arc((x + 0.5) * size, (y + 0.5) * size, size * 0.35, 0, Math.PI * 2);
   context.stroke();
+  context.shadowBlur = 0;
+  context.shadowColor = 'transparent';
   context.globalAlpha = 1;
 }
 
@@ -375,5 +494,18 @@ window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', e 
 });
 
 applyTheme(isLight() ? 'light' : 'dark', false);
+
+// ---- Skins: selector ----
+for (const key of Object.keys(SKINS)) {
+  const opt = document.createElement('option');
+  opt.value = key;
+  opt.textContent = SKINS[key].label;
+  skinSelect.appendChild(opt);
+}
+skinSelect.addEventListener('change', () => {
+  applySkin(skinSelect.value, true);
+  skinSelect.blur(); // evita que Espacio/flechas vuelvan a cambiar el select
+});
+applySkin(document.documentElement.dataset.skin, false);
 
 init();

@@ -225,6 +225,49 @@ kbd {
   border-color: var(--accent);
 }
 
+/* ---- Skins ---- */
+.toolbar {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.skin-picker {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  color: var(--text);
+}
+
+#skin-select {
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+#skin-select:hover { border-color: var(--accent); }
+#skin-select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Neon: fondo negro en ambos temas */
+[data-skin="neon"] { --grid: #1b1b2b; --overlay-bg: rgba(0, 0, 0, 0.75); }
+[data-skin="neon"] #board,
+[data-skin="neon"] #next-canvas {
+  background: #000;
+  border-color: #00f0ff;
+  box-shadow: 0 0 16px rgba(0, 240, 255, 0.35);
+}
+
 .theme-toggle:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
