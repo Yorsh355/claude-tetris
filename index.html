@@ -60,7 +60,32 @@
       <div class="overlay-box">
         <p id="overlay-title">GAME OVER</p>
         <p id="overlay-score"></p>
+        <p id="new-record-msg" class="new-record-msg go-only hidden"></p>
+        <form id="name-form" class="name-form go-only hidden" autocomplete="off">
+          <input id="name-input" type="text" maxlength="12" value="Jugador" aria-label="Tu nombre" />
+          <button type="submit">Guardar</button>
+        </form>
+        <div id="over-records" class="records go-only">
+          <span class="label">TOP 5</span>
+          <ol class="records-list"></ol>
+          <p class="records-stats">Mejor combo: <b class="rec-combo">0</b> · Líneas máx: <b class="rec-lines">0</b></p>
+        </div>
         <button id="restart-btn">Reiniciar</button>
+        <button type="button" class="reset-records-btn go-only">Borrar records</button>
+      </div>
+    </div>
+
+    <!-- Pantalla de inicio: visible al cargar; el bucle no arranca hasta pulsar Jugar -->
+    <div id="start-screen" class="overlay">
+      <div class="overlay-box">
+        <p class="start-title">RECORDS</p>
+        <div id="start-records" class="records">
+          <span class="label">TOP 5</span>
+          <ol class="records-list"></ol>
+          <p class="records-stats">Mejor combo: <b class="rec-combo">0</b> · Líneas máx: <b class="rec-lines">0</b></p>
+        </div>
+        <button id="start-btn" type="button">Jugar</button>
+        <button type="button" class="reset-records-btn">Borrar records</button>
       </div>
     </div>
     </div>

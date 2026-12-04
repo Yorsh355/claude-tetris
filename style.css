@@ -229,3 +229,133 @@ kbd {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
+
+/* ---- Records ---- */
+.overlay.is-pause .go-only {
+  display: none !important;
+}
+
+.start-title {
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: 4px;
+  color: var(--accent);
+}
+
+.records {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 240px;
+  text-align: left;
+}
+
+.records-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.records-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 13px;
+  padding: 3px 8px;
+  border-radius: 4px;
+  color: var(--text);
+}
+
+.records-list li.highlight {
+  background: var(--accent);
+  color: var(--accent-contrast);
+  font-weight: 700;
+}
+
+.records-list li.records-empty {
+  color: var(--muted);
+  justify-content: center;
+}
+
+.rec-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rec-score {
+  white-space: nowrap;
+}
+
+.records-stats {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+.new-record-msg {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.name-form {
+  display: flex;
+  gap: 6px;
+}
+
+.name-form.hidden,
+.new-record-msg.hidden {
+  display: none;
+}
+
+.name-form input {
+  width: 150px;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 13px;
+  user-select: text;
+}
+
+.name-form button,
+#start-btn {
+  background: var(--accent);
+  color: var(--accent-contrast);
+  border: none;
+  border-radius: 6px;
+  padding: 6px 14px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+#start-btn {
+  padding: 10px 28px;
+  font-size: 14px;
+  letter-spacing: 1px;
+}
+
+.name-form button:hover,
+#start-btn:hover {
+  background: var(--accent-hover);
+}
+
+.reset-records-btn {
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--muted);
+  padding: 4px 12px;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.reset-records-btn:hover {
+  border-color: var(--danger);
+  color: var(--danger);
+}
